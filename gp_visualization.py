@@ -318,15 +318,21 @@ def plot_j2_drift(el, outfile="gp_j2_drift.png"):
         # Argp precession rate (deg/day)
         dargp = 0.75 * n_revday * J2 * (R_E/a)**2 * (5*np.cos(inc_r)**2 - 1) / (1-ecc**2)**2
 
-        raan_drift = el["raans"][idx] + dRAAN * days
-        argp_drift = el["argps"][idx] + dargp * days
+        # Plot CHANGE from epoch (not absolute value) so drift is visible
+        raan_change = dRAAN * days
+        argp_change = dargp * days
 
-        axes[0].plot(days, raan_drift % 360, color=COLORS[idx], lw=2, label=name)
-        axes[1].plot(days, argp_drift % 360, color=COLORS[idx], lw=2, label=name)
+        axes[0].plot(days, raan_change, color=COLORS[idx], lw=2,
+                     label=f"{name} ({dRAAN:+.2f}°/day)")
+        axes[1].plot(days, argp_change, color=COLORS[idx], lw=2,
+                     label=f"{name} ({dargp:+.2f}°/day)")
+
+    axes[0].axhline(0, color="#aaa", lw=0.8, ls="--")
+    axes[1].axhline(0, color="#aaa", lw=0.8, ls="--")
 
     for ax, title, ylabel in [
-        (axes[0], "RAAN drift (J2 node regression)", "RAAN (deg)"),
-        (axes[1], "Arg. of perigee drift (J2 apsidal precession)", "Arg. of perigee (deg)")
+        (axes[0], "RAAN drift from epoch (J2 node regression)", "ΔRAAN (deg)"),
+        (axes[1], "Arg. of perigee drift from epoch (J2 apsidal precession)", "Δarg. of perigee (deg)")
     ]:
         ax.set_title(title, fontsize=10)
         ax.set_xlabel("Days from TLE epoch")
