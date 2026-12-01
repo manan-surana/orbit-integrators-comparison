@@ -313,10 +313,14 @@ def plot_j2_drift(el, outfile="gp_j2_drift.png"):
         inc_r = np.radians(inc)
         p = a * (1 - ecc**2)
 
-        # RAAN precession rate (deg/day)
-        dRAAN = -1.5 * n_revday * J2 * (R_E/a)**2 * np.cos(inc_r) / (1-ecc**2)**2
+        # Mean motion in rad/s
+        n_rads = n_revday * 2 * np.pi / 86400.0
+        # RAAN precession rate (rad/s → convert to deg/day)
+        dRAAN_rads = -1.5 * n_rads * J2 * (R_E/a)**2 * np.cos(inc_r) / (1-ecc**2)**2
+        dRAAN = np.degrees(dRAAN_rads) * 86400   # deg/day
         # Argp precession rate (deg/day)
-        dargp = 0.75 * n_revday * J2 * (R_E/a)**2 * (5*np.cos(inc_r)**2 - 1) / (1-ecc**2)**2
+        dargp_rads = 0.75 * n_rads * J2 * (R_E/a)**2 * (5*np.cos(inc_r)**2 - 1) / (1-ecc**2)**2
+        dargp = np.degrees(dargp_rads) * 86400   # deg/day
 
         # Plot CHANGE from epoch (not absolute value) so drift is visible
         raan_change = dRAAN * days
