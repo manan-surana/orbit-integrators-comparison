@@ -44,7 +44,7 @@ Position error at t = 5 (circular orbit) vs step size, against the SciPy referen
 The Euler methods only reach their first-order slope at small steps. I ended at t = 5 on purpose: ending at exactly one full orbit made semi-implicit Euler look second-order because errors cancel there.
 
 ## Real satellites (SGP4)
-`real_satellites.py` downloads current TLEs from CelesTrak for the ISS, Hubble, Tiangong, Terra and NOAA 20, propagates them with SGP4, and plots their orbits and altitudes. It also compares the ISS SGP4 path with a plain two-body RK4 integration started from the same state, to show how much real perturbations (Earth's oblateness, drag) change the orbit. Altitude is approximate (spherical Earth).
+`real_satellites.py` downloads current TLEs from CelesTrak for the ISS, Hubble, Tiangong, Terra and NOAA 20, propagates them with SGP4, and plots their orbits and altitudes. It also compares the ISS SGP4 path with a plain two-body RK4 integration started from the same state, to show how much real perturbations change the orbit, first without and then with the J2 oblateness term. Altitude is approximate (spherical Earth).
 
 ![Real satellites](real_satellites.png)
 
@@ -60,12 +60,21 @@ Run on 2026-10-24 with TLEs downloaded that day (3 orbits each, altitude is appr
 
 ![ISS two-body vs SGP4](iss_twobody_vs_sgp4.png)
 
-Started from the same state, a plain two-body RK4 path is 217 km away from the SGP4 path after 3 ISS orbits (about 4.6 hours). Two-body leaves out effects such as Earth's oblateness and drag; I have not separated how much each contributes.
+Started from the same state, a plain two-body RK4 path is 217.1 km away from the SGP4 path after 3 ISS orbits (about 4.6 hours). Adding only the J2 term (Earth's equatorial bulge, `acc_j2` in `real_satellites.py`) cuts that to **0.2 km**, so J2 accounts for about 99.9% of the gap over this window. The altitude panel shows why: pure two-body swings between about 412 and 437 km, while SGP4 and the J2 run both swing between about 405 and 427 km and overlap almost exactly. This follows mentor guidance that a fair two-body vs SGP4 comparison must include perturbations.
+
+Caveats: this is one satellite over 3 orbits only. Drag is small over 4.6 hours for the ISS, so I expect it to matter more over days; I have not tested that, nor other satellites or higher-altitude orbits yet.
 
 TLEs are only accurate to roughly a kilometre or worse and degrade with age, so this project counts close approaches; it does not predict real collisions.
 
 ## Reading general perturbation (GP) data
 `explore_gp.py` decodes every field in a TLE (epoch, inclination, RAAN, eccentricity, argument of perigee, mean anomaly, mean motion, BSTAR drag term) into plain units, and prints each satellite's data age. TLEs hold *mean* elements that only make sense together with SGP4 (the general-perturbation theory they were fitted with); this project only uses SGP4 to generate orbits from them, no separate propagator.
+
+## Visualising GP elements and J2 drift
+`gp_visualization.py` plots every TLE element for the five satellites, draws geometry diagrams of what each element means physically, and plots the J2 drift of RAAN and argument of perigee over 30 days.
+
+![J2 drift](gp_j2_drift.png)
+
+Computed J2 rates: RAAN regresses about -4.95 deg/day for the ISS, -6.83 for Hubble and -6.07 for Tiangong (prograde orbits), while the near-polar Terra and NOAA 20 drift about +0.96 and +0.99 deg/day, the sun-synchronous signature (about +1 deg/day).
 
 ## Time and distance of closest approach (TCPA / DCPA)
 `closest_approach.py` takes two satellites, finds the time and distance of their closest approach (TCA/DCA) over a chosen window using SGP4 only, and separately predicts the TCPA/DCPA from an earlier moment using straight-line (constant relative velocity) motion. It compares the prediction against the true SGP4 answer for several lead times, so you can see how the prediction degrades the further ahead it is made. This follows guidance from a researcher at IIIT Delhi's Space Systems Laboratory: SGP4 only for orbit generation, then closest approach relative to the predicted TCPA.
@@ -99,6 +108,7 @@ pip install -r requirements.txt
 python orbit_integrators_comparison.py    # four-method comparison -> energy_error_comparison.png
 python convergence.py                     # convergence test -> convergence.png
 python real_satellites.py                 # needs internet (CelesTrak) -> real_satellites.png, iss_twobody_vs_sgp4.png
+python gp_visualization.py               # GP element plots + J2 drift (run real_satellites.py first)
 python explore_gp.py                      # decode the cached TLEs (run real_satellites.py first)
 python closest_approach.py                # TCPA/DCPA for ISS vs Tiangong, 24h -> closest_approach.png
 python monte_carlo_probability.py         # Monte Carlo Pc at TCA (placeholder inputs) -> monte_carlo_probability.png
