@@ -71,7 +71,9 @@ TLEs are only accurate to roughly a kilometre or worse and degrade with age, so 
 
 ## Visualising GP elements and J2 drift
 `gp_visualization.py` plots every TLE element for the five satellites, draws geometry diagrams of what each element means physically, and plots the J2 drift of RAAN and argument of perigee over 30 days.
+![GP elements across five satellites](gp_elements_bars.png)
 
+![What each GP element means geometrically](gp_geometry_diagrams.png)
 ![J2 drift](gp_j2_drift.png)
 
 Computed J2 rates: RAAN regresses about -4.95 deg/day for the ISS, -6.83 for Hubble and -6.07 for Tiangong (prograde orbits), while the near-polar Terra and NOAA 20 drift about +0.96 and +0.99 deg/day, the sun-synchronous signature (about +1 deg/day).
@@ -115,9 +117,10 @@ python monte_carlo_probability.py         # Monte Carlo Pc at TCA (placeholder i
 ```
 
 ## Next steps
-- Run `closest_approach.py` and `monte_carlo_probability.py` on live TLE data and record real numbers here.
+- Add atmospheric drag (using the TLE BSTAR term) to the perturbed integrator and compare two-body, J2 and J2+drag against SGP4 over several days, not just 3 orbits.
+- Repeat the J2 comparison for other satellites and altitudes (e.g. NOAA 20) to check the result is not specific to the ISS.
 - Validate the TCPA/DCPA output against a known case (e.g. CelesTrak's SOCRATES list) or a value confirmed by the lab.
-- Get realistic `SIGMA_KM` and `HARD_BODY_RADIUS_KM` values from the lab and rerun the probability estimate.
+- Get realistic `SIGMA_KM` and `HARD_BODY_RADIUS_KM` values from the lab and rerun the probability estimate.the probability estimate.
 - Count close approaches between many LEO satellites by altitude shell, if that broader statistic is still wanted.
 
 ## Author
